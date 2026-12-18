@@ -1,0 +1,568 @@
+/* Font utama untuk bagi semua teks nampak sekata. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+input, button, select, textarea { font-family: inherit; }
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Poppins", Arial, sans-serif; color: #000; }
+
+/* Susun rangka utama halaman admin untuk paparan lebar. */
+body.app {
+  height: 100vh; overflow: hidden;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-rows: 70px minmax(0, 1fr);
+  background:
+    url("../ASSETS/BACKGIV.jpg") center / cover no-repeat fixed,
+    linear-gradient(135deg, #e8a9a0, #fbe9d9);
+}
+.hdr  { grid-column: 1 / 3; grid-row: 1; }
+.side { grid-column: 1;     grid-row: 2; }
+.main { grid-column: 2;     grid-row: 2; }
+
+/* Gaya bar atas yang ada tajuk dan ikon tindakan. */
+.hdr {
+  background: #650015; color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px;
+}
+.hdr-brand { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; }
+.hdr-brand img { width: 42px; }
+.hdr-tools { display: flex; align-items: center; gap: 18px; }
+.hdr-search { width: 200px; padding: 7px 16px; border: none; border-radius: 999px; outline: none; font: inherit; font-size: 12px; }
+.hdr-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; line-height: 0; }
+.hdr-icon img { display: block; object-fit: contain; filter: brightness(0) invert(1); }
+
+/* Samakan tinggi ikon supaya bar atas nampak kemas. */
+.hdr-icon img[alt="Notifikasi"] { width: 50px; height: 45px; }
+.hdr-icon img[alt="Utama"]      { width: 38px; height: auto; }
+
+/* Gaya menu tepi, termasuk submenu dan pautan keluar. */
+.side {
+  background: #650015; color: #fff;
+  display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
+}
+.side nav {
+  flex: 1; min-height: 0; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.45) #650015;
+}
+.side nav::-webkit-scrollbar { width: 8px; }
+.side nav::-webkit-scrollbar-track { background: #650015; }
+.side nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.45); border-radius: 8px; }
+.side a { color: #fff; text-decoration: none; font-weight: 700; }
+
+/* Tajuk kumpulan menu yang boleh ditekan untuk buka submenu. */
+.side-main {
+  all: unset; box-sizing: border-box; width: 100%;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px; cursor: pointer; text-align: left;
+  color: #fff; font-family: inherit; font-size: 12px; font-weight: 700;
+}
+.side-main:focus-visible { outline: 2px solid #ffee00; outline-offset: -2px; }
+.side-panah {
+  width: 18px; height: 18px; object-fit: contain; flex: none;
+  filter: brightness(0) invert(1);
+  transform: rotate(-90deg); transition: transform .2s;
+}
+.side-kumpulan.buka .side-panah { transform: rotate(0deg); }
+
+/* Susun pautan kecil yang muncul bawah setiap kumpulan menu. */
+.side-senarai { display: none; }
+.side-kumpulan.buka .side-senarai { display: block; }
+
+.side-sub {
+  display: block; padding: 11px 18px; font-size: 11px;
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, .35);
+}
+.side-sub:last-of-type { border-bottom: 1px solid rgba(255, 255, 255, .35); }
+.side a.side-sub:hover,
+.side a.side-sub.active { background: #ffee00; color: #000; }
+
+/* Bezakan butang log keluar daripada pautan menu lain. */
+.side-foot { flex: none; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+.side-keluar { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.side-keluar img, .side-keluar .ikon { width: 24px; height: 24px; object-fit: contain; display: block; flex: none; }
+.side-keluar img { filter: brightness(0) invert(1); }
+.side-keluar .ikon { color: #fff; }
+.side-keluar span { font-weight: 700; }
+.side-foot small { font-size: 11px; color: #f1dfe3; }
+
+/* Kawasan utama tempat kandungan setiap halaman dipaparkan. */
+.main { padding: 30px; overflow: auto; min-width: 0; }
+.tajuk { margin: 0; font-size: 24px; font-weight: 700; }
+.subtajuk { margin: 0 0 24px; font-size: 13px; font-weight: 600; }
+.kosong { padding: 16px; font-size: 13px; }
+
+/* Saiz dan penjajaran ikon yang digunakan dalam halaman. */
+.ikon { width: 24px; height: 24px; display: block; flex: none; }
+
+/* Rupa panel kad yang duduk di atas latar halaman. */
+.kad, .panel, .aktiviti-kad {
+  background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(255,255,255,.45));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 10px 30px rgba(101, 0, 21, .18), inset 0 1px 0 rgba(255, 255, 255, .8);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.kad:hover, .panel:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 38px rgba(101, 0, 21, .24), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+/* Kad dan susun atur khas untuk maklumat dashboard. */
+.bulan-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 12px; font-weight: 600; }
+.bulan-bar input { border: 1px solid #999; border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12px; background: #fff; }
+
+.kad-senarai { display: flex; gap: 30px; flex-wrap: wrap; }
+.kad {
+  width: 350px; height: 140px; border-radius: 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 10px; text-align: center; font-size: 12px;
+}
+.kad strong { font-size: 18px; }
+.kad small { font-size: 11px; color: #777; font-weight: 400; }
+
+/* Panel peringatan serta senarai aset yang sudah lama digunakan. */
+.panel-dua { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; max-width: 1100px; margin-top: 28px; }
+.panel { border-radius: 18px; overflow: hidden; }
+.panel-kepala { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(0,0,0,.08); }
+.panel-kepala h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.panel-kepala span { font-size: 11px; color: #777; }
+.panel-isi { padding: 16px 20px 10px; }
+.status-baris { display: flex; gap: 8px; flex-wrap: wrap; }
+.kemajuan { height: 8px; background: #eee; border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
+.kemajuan span { display: block; height: 100%; background: #2e9a3d; }
+.panel-kecil { font-size: 11px; color: #777; }
+.panel-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid rgba(0,0,0,.06); font-size: 12px; }
+.panel-nota { padding: 14px 20px; font-size: 12px; color: #777; }
+
+/* Susun senarai aktiviti terbaru pada dashboard. */
+.aktiviti-kad { border-radius: 18px; max-width: 760px; margin-top: 32px; overflow: hidden; }
+.aktiviti-kepala {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid rgba(0,0,0,.08);
+}
+.aktiviti-kepala h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.aktiviti-kepala a { font-size: 12px; font-weight: 600; color: #650015; text-decoration: none; }
+.aktiviti-kepala a:hover { text-decoration: underline; }
+
+.aktiviti-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 20px; border-bottom: 1px solid rgba(0,0,0,.06);
+  color: #000; text-decoration: none;
+}
+.aktiviti-row:last-child { border-bottom: none; }
+.aktiviti-row:hover { background: rgba(255,255,255,.6); }
+.aktiviti-avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: #f3e3e3; color: #650015;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+}
+.aktiviti-teks { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.aktiviti-teks strong { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aktiviti-teks small { font-size: 11px; color: #777; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aktiviti-kanan { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.aktiviti-masa { font-size: 11px; color: #888; }
+
+.lencana { font-size: 10px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+.lencana-hijau  { background: #dff3e0; color: #1b6b24; }
+.lencana-oren   { background: #ffe9cf; color: #9a5200; }
+.lencana-merah  { background: #f8d9de; color: #8b0f26; }
+.lencana-kelabu { background: #ececec; color: #555; }
+
+/* Gaya senarai jabatan dan item notifikasi. */
+.senarai { background: #fff; border: 1px solid #999; }
+.senarai-row { padding: 12px 16px; border-bottom: 1px solid #999; font-size: 13px; }
+.senarai-row:last-child { border-bottom: none; }
+.senarai-row.pautan { display: block; color: #000; text-decoration: none; }
+.senarai-row.pautan:hover { background: #f3e3e3; }
+
+/* Gaya jadual dan kad untuk senarai aduan. */
+.aduan-row {
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,.3);
+}
+.aduan-avatar { width: 58px; height: 58px; flex: none; color: #000; }
+.aduan-avatar .ikon { width: 100%; height: 100%; }
+.aduan-info { flex: 1; font-size: 16px; font-weight: 600; }
+.aduan-info p { margin: 6px 0; }
+.btn-kecil {
+  background: #fff; color: #000; text-decoration: none;
+  font-size: 14px; font-weight: 600; padding: 10px 22px;
+  border: 1px solid #000; border-radius: 8px; cursor: pointer; font-family: inherit;
+}
+.btn-kecil:hover { background: #f3e3e3; }
+
+/* Susun butang edit, simpan dan muat turun di bahagian atas kandungan. */
+.bar-alat {
+  background: #7a7a7a;
+  margin: -30px -30px 28px;
+  padding: 10px 28px;
+  display: flex; justify-content: flex-end; align-items: center; gap: 24px;
+}
+.bar-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex; align-items: center; gap: 8px;
+  flex: 0 0 auto; width: auto; height: auto;
+  cursor: pointer;
+  color: #fff; font-family: inherit; font-size: 12px; font-weight: 700;
+}
+.bar-btn img, .bar-btn .ikon { width: 24px; height: 24px; object-fit: contain; display: block; flex: none; }
+.bar-btn img { filter: brightness(0) invert(1); }
+.bar-btn:hover { opacity: .75; }
+.bar-btn.bar-mati, .bar-btn.bar-mati:hover { opacity: .4; cursor: not-allowed; }
+
+/* Paparkan label butang apabila hanya satu tindakan tersedia. */
+.bar-teks { display: none; }
+.bar-alat > .bar-btn:only-child .bar-teks { display: inline; }
+
+/* Gaya input, label dan susun atur borang. */
+.borang-kotak { background: #fff; border: 1px solid #999; max-width: 760px; }
+.borang-kepala { background: #650015; color: #fff; padding: 6px 12px; font-size: 12px; font-weight: 700; }
+.borang-isi { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.borang-isi label { font-size: 10px; display: flex; flex-direction: column; gap: 4px; }
+.borang-isi input, .borang-isi select, .borang-isi textarea {
+  border: 1px solid #000; border-radius: 5px; padding: 6px 8px; font: inherit; font-size: 12px;
+}
+.borang-isi .penuh { grid-column: 1 / 3; }
+.borang-aksi { padding: 0 16px 16px; display: flex; gap: 10px; }
+.btn {
+  background: #650015; color: #fff; border: none; border-radius: 8px;
+  padding: 8px 20px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: #8a0020; }
+.btn-abu { background: #777; }
+.btn-abu:hover { background: #666; }
+.mesej { padding: 8px 12px; margin-bottom: 14px; font-size: 12px; border-radius: 6px; max-width: 760px; }
+.mesej.ok { background: #d6f0d6; color: #14601a; }
+.mesej.err { background: #f8d6d6; color: #a00000; }
+
+/* Gaya jadual untuk rekod jabatan dan aset. */
+.jadual-bungkus { background: #fff; border: 1px solid #555; padding: 16px; overflow-x: auto; }
+.jadual-bungkus h2 { margin: 0 0 10px; text-align: center; }
+.jadual { border-collapse: collapse; width: 100%; font-size: 11px; }
+.jadual th, .jadual td { border: 1px solid #999; padding: 6px; text-align: center; min-width: 38px; }
+.jadual th { background: #650015; color: #fff; }
+.jadual td.nama { text-align: left; min-width: 160px; }
+
+/* Rupa popup yang minta pengguna sahkan tindakan. */
+.modal-latar {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55);
+  display: none; align-items: center; justify-content: center; z-index: 80;
+}
+.modal-latar.buka { display: flex; }
+.modal { background: #fff; padding: 20px 26px; border-radius: 6px; text-align: center; min-width: 280px; }
+.modal p { font-size: 12px; font-weight: 700; margin: 0 0 14px; }
+.modal-aksi { display: flex; gap: 10px; justify-content: center; }
+
+/* Tetapan halaman bila kandungan disediakan untuk PDF. */
+.pdf-bingkai {
+  width: 100%; height: calc(100vh - 170px); min-height: 480px;
+  border: 1px solid #555; background: #fff;
+}
+
+/* Susun popup senarai notifikasi terbaru. */
+.notif-bungkus { position: relative; }
+.notif-btn { background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
+.notif-lencana {
+  position: absolute; top: 4px; right: 4px; width: 11px; height: 11px;
+  border-radius: 50%; background: #ffee00; border: 2px solid #650015;
+}
+.notif-panel {
+  position: absolute; right: -8px; top: calc(100% + 15px);
+  width: 360px; max-height: 460px; overflow-y: auto;
+  background: #650015; color: #fff;
+  border-radius: 0 0 14px 14px; box-shadow: 0 12px 28px rgba(0, 0, 0, .35);
+  z-index: 60;
+}
+.notif-panel[hidden] { display: none; }
+.notif-kepala {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, .25); font-size: 13px;
+}
+.notif-kepala a { color: #ffee00; font-size: 11px; text-decoration: none; }
+.notif-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, .15);
+  text-decoration: none; font-size: 12px;
+}
+.notif-item:hover { background: rgba(255, 255, 255, .08); }
+.notif-titik { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: transparent; }
+.notif-item.baru { color: #fff; }
+.notif-item.baru .notif-titik { background: #ffee00; }
+.notif-item.selesai .notif-titik { background: #b8eac2; box-shadow: 0 0 0 2px rgba(184, 234, 194, .18); }
+.notif-item.dibaca { color: #b9a3a8; }
+.notif-isi strong { display: block; font-weight: 600; }
+.notif-isi small { display: block; margin-top: 2px; font-size: 11px; opacity: .85; }
+.notif-kosong { padding: 18px 16px; font-size: 12px; color: #d9c7cb; }
+.notif-kaki { padding: 10px 16px; text-align: center; }
+.notif-kaki a { color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; }
+
+/* Letak butang tambah aset terapung di penjuru bawah kanan. */
+.fab {
+  position: fixed; right: 28px; bottom: 28px; z-index: 40;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: rgba(101, 0, 21, .55);
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none;
+}
+.fab img { width: 28px; height: 28px; object-fit: contain; display: block; filter: brightness(0) invert(1); }
+.fab:hover { background: rgba(101, 0, 21, .9); }
+
+/* Gaya halaman yang tunjuk atau edit satu aduan. */
+.aduan-papar {
+  background: #fff; border-radius: 16px; padding: 28px;
+  max-width: 820px; margin: 0 auto;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+}
+.aduan-papar h2 { margin: 0 0 20px; font-size: 16px; text-align: center; }
+.aduan-bahagian { margin-bottom: 22px; }
+.aduan-bahagian h3 {
+  margin: 0 0 12px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+  background: #650015; color: #fff;
+}
+.aduan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; }
+.aduan-medan small { display: block; font-size: 10px; color: #777; margin-bottom: 2px; }
+.aduan-medan span { font-size: 13px; font-weight: 500; word-break: break-word; }
+.aduan-medan.penuh { grid-column: 1 / 3; }
+.aduan-papar input, .aduan-papar select, .aduan-papar textarea {
+  width: 100%; border: 1px solid #999; border-radius: 8px;
+  padding: 8px 10px; font: inherit; font-size: 13px; background: #fff;
+}
+
+/* Susun borang dan panel pada halaman log masuk. */
+body.login {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url("../ASSETS/MDRBACKG.jpg") center / cover no-repeat;
+}
+.login-card {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 420px; margin: 16px; padding: 32px 28px 28px;
+  background: rgba(255,255,255,.95); border-radius: 40px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); text-align: center;
+}
+.login-card img { width: 110px; }
+.login-card h1 { margin: 12px 0 0; font-size: 24px; }
+.login-sub { margin: 4px 0 24px; font-size: 11px; font-weight: 600; }
+.login-head { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: #7a1212; }
+.login-box {
+  display: flex; align-items: center; gap: 8px; padding: 12px 20px; margin-bottom: 10px;
+  border: 3px solid #000; border-radius: 999px; font-size: 13px; font-weight: 700; text-align: left;
+}
+.login-box:focus-within { border-color: #7a1212; }
+.login-box input {
+  flex: 1; min-width: 0; border: none; outline: none;
+  background: transparent; color: #000; font: inherit; font-weight: 400;
+}
+.login-btn {
+  width: 100%; padding: 12px; margin-top: 6px; border: none; border-radius: 999px;
+  background: #650015; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.login-btn:hover { background: #8a0020; }
+.login-error { color: #c00000; font-size: 12px; margin: 6px 0; }
+.login-toggle { margin-top: 14px; font-size: 11px; font-weight: 700; }
+.login-toggle a { color: #000; text-decoration: none; }
+.hidden { display: none; }
+
+/* Animasi latar yang bergerak perlahan pada halaman login. */
+.gelombang {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 38vh;
+  overflow: hidden; pointer-events: none; z-index: 0;
+}
+.gelombang span {
+  position: absolute; left: 0; bottom: 0; width: 100%;
+  background-repeat: repeat-x; background-position: 0 bottom;
+  animation: alun var(--laju) linear infinite;
+}
+.gelombang span:nth-child(1) {
+  height: 100%; --lebar: 1600px; --laju: 24s; background-size: 1600px 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 200' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='.10' d='M0,100 C400,-20 400,-20 800,100 C1200,220 1200,220 1600,100 L1600,200 L0,200 Z'/%3E%3C/svg%3E");
+}
+.gelombang span:nth-child(2) {
+  height: 80%; --lebar: 1200px; --laju: 17s; background-size: 1200px 100%; animation-direction: reverse;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 200' preserveAspectRatio='none'%3E%3Cpath fill='%23650015' fill-opacity='.40' d='M0,100 C400,-20 400,-20 800,100 C1200,220 1200,220 1600,100 L1600,200 L0,200 Z'/%3E%3C/svg%3E");
+}
+.gelombang span:nth-child(3) {
+  height: 58%; --lebar: 900px; --laju: 12s; background-size: 900px 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 200' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='.14' d='M0,100 C400,-20 400,-20 800,100 C1200,220 1200,220 1600,100 L1600,200 L0,200 Z'/%3E%3C/svg%3E");
+}
+@keyframes alun {
+  from { background-position-x: 0; }
+  to   { background-position-x: var(--lebar); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gelombang span { animation: none; }
+}
+
+/* Sembunyikan elemen tertentu dan kemaskan halaman semasa cetak atau simpan PDF. */
+@media print {
+  .hdr, .side, .bar-alat, .borang-aksi, .noprint, .fab { display: none !important; }
+  body.app { display: block; height: auto; overflow: visible; background: #fff; }
+  .main { padding: 0; overflow: visible; }
+  .aduan-papar { box-shadow: none; padding: 0; max-width: none; }
+  .aduan-bahagian h3 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .aduan-papar input, .aduan-papar select, .aduan-papar textarea {
+    border: none; background: none; padding: 0; appearance: none; -webkit-appearance: none;
+  }
+}
+/* Pelarasan rupa tambahan untuk latar, kad dashboard dan ikon. */
+
+/* Guna latar gradient merah jambu-krim sebagai ganti imej; buang aturan ini untuk kembali ke BACKGIV.jpg. */
+body.app { background: linear-gradient(135deg, #f3c9c0 0%, #fbe9d9 55%, #f6d9d2 100%) fixed; }
+
+/* Pastikan kad dashboard jelas dan susunannya boleh muat pada skrin kecil. */
+.kad-senarai { gap: 24px; }
+.kad {
+  flex: 1 1 260px; width: auto; max-width: 380px;
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 10px 30px rgba(101, 0, 21, .22);
+}
+
+/* Kecilkan ikon sidebar walaupun saiz asalnya ditetapkan oleh aturan lain. */
+.side .side-main .side-panah { width: 12px !important; height: 12px !important; }
+.side .side-keluar { font-size: 13px; gap: 8px; }
+.side .side-keluar img,
+.side .side-keluar .ikon { width: 20px !important; height: 20px !important; max-width: 20px; }
+.side .side-foot small { font-size: 10px; }
+/* Pelarasan tambahan untuk latar, ikon, kad dan scrollbar sidebar. */
+
+/* Kekalkan warna latar asas jika gradient tak dapat dipaparkan. */
+body.app { background-color: #f3c9c0; }
+
+/* Pastikan ikon loceng dan utama dalam header kekal pada saiz yang ditetapkan tadi. */
+
+/* Samakan saiz ikon pada butang tindakan dan butang tambah aset. */
+.bar-btn img, .bar-btn .ikon { width: 22px; height: 22px; }
+.fab img { width: 24px; height: 24px; }
+
+/* Beri setiap kad dashboard warna aksen supaya kategori cepat dibezakan. */
+.kad { border-top: 6px solid #650015; }
+.kad:nth-child(2) { border-top-color: #e08a00; }
+.kad:nth-child(3) { border-top-color: #2e9a3d; }
+.kad strong { font-size: 34px; line-height: 1; color: #650015; }
+.kad:nth-child(2) strong { color: #b36b00; }
+.kad:nth-child(3) strong { color: #1f7a2c; }
+.kad span { font-weight: 600; }
+
+/* Sorok scrollbar sidebar supaya menu dan butang log keluar kekal sejajar. */
+.side nav { scrollbar-width: none; }
+.side nav::-webkit-scrollbar { display: none; }
+.side-sub:last-of-type { border-bottom: 0; }
+.side-kumpulan { border-bottom: 1px solid rgba(255, 255, 255, .35); }
+.side-foot {
+  border-top: 1px solid rgba(255, 255, 255, .35);
+  padding: 14px 18px 16px; background: #650015;
+}
+.side-keluar { padding: 0; line-height: 1; }
+.side-keluar img, .side-keluar .ikon { margin: 0; }
+
+/* Butang menu (☰) & tirai gelap belakang menu: hanya untuk phone/tablet kecil (lihat @media bawah). */
+.hdr-menu { display: none; }
+.side-tirai { display: none; }
+
+/* Halaman Notifikasi: senarai atas latar putih, jadi tulisan kena gelap
+   (gaya asal .notif-item tu untuk panel loceng yg berlatar gelap). */
+.senarai .notif-item { font-size: 13px; color: #222; border-bottom: 1px solid #eee; }
+.senarai .notif-item:hover { background: #f8eeee; }
+.senarai .notif-item.baru { color: #111; background: #fff7f8; }
+.senarai .notif-item.baru .notif-titik { background: #650015; }
+.senarai .notif-item.dibaca { color: #777; }
+.senarai .notif-item.selesai .notif-titik { background: #2e9a3d; box-shadow: none; }
+
+/* ============ PAPARAN PHONE & TABLET KECIL (≤ 860px, skrin sahaja - tak kacau cetakan) ============
+   Sidebar jadi menu yg meluncur keluar bila tekan ☰, header jadi padat,
+   dan kandungan disusun satu lajur. Jadual lebar boleh diskrol ke tepi dalam kotaknya. */
+@media screen and (max-width: 860px) {
+  body.app { display: block; height: auto; min-height: 100vh; overflow: visible; padding-top: 60px; }
+
+  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 60px; padding: 0 10px; gap: 8px; }
+  .hdr-brand { gap: 6px; flex: none; }
+  .hdr-brand img { width: 36px; }
+  .hdr-brand span { display: none; }
+  .hdr-menu {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.45); border-radius: 9px;
+    background: transparent; color: #fff; cursor: pointer;
+  }
+  .hdr-menu svg { width: 22px; height: 22px; }
+  .hdr-tools { flex: 1; min-width: 0; justify-content: flex-end; gap: 2px; }
+  .hdr-tools .cari-bungkus { flex: 1 1 auto; min-width: 0; margin-right: 4px; }
+  .hdr-search { width: 100%; min-width: 0; padding: 8px 14px; }
+  .hdr-icon { width: 38px; height: 38px; flex: none; }
+  .hdr-icon img[alt="Notifikasi"] { width: 30px; height: 28px; }
+  .hdr-icon img[alt="Utama"] { width: 26px; }
+  .notif-lencana { top: 3px; right: 3px; }
+  .notif-panel, .cari-hasil { position: fixed; top: 60px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 70vh; }
+
+  .side {
+    position: fixed; top: 60px; bottom: 0; left: 0; z-index: 45;
+    width: min(290px, 85vw);
+    transform: translateX(-102%); transition: transform .22s ease;
+  }
+  body.menu-buka .side { transform: none; box-shadow: 10px 0 30px rgba(0,0,0,.35); }
+  body.menu-buka .side-tirai { display: block; position: fixed; inset: 60px 0 0 0; z-index: 44; background: rgba(0,0,0,.45); }
+  body.menu-buka { overflow: hidden; }
+  .side-main { padding: 16px 18px; font-size: 13px; }
+  .side-sub { padding: 13px 22px; font-size: 12px; }
+
+  .main { padding: 18px 14px 96px; overflow-x: auto; }
+  .bar-alat { margin: -18px -14px 18px; padding: 10px 14px; gap: 20px; }
+  .tajuk { font-size: 21px; }
+  .subtajuk { margin-bottom: 16px; }
+
+  /* Dashboard: 3 kad ringkasan sebaris, panel & aktiviti penuh lebar. */
+  .bulan-bar { flex-wrap: wrap; }
+  .kad-senarai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .kad { width: auto; max-width: none; height: auto; min-height: 112px; padding: 14px 6px; gap: 6px; border-radius: 18px; border-top-width: 5px; }
+  .kad strong { font-size: 26px; }
+  .kad span { font-size: 10.5px; line-height: 1.3; }
+  .kad small { font-size: 9.5px; }
+  .kad:hover, .panel:hover { transform: none; }
+  .panel-dua { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+  .panel-kepala, .aktiviti-kepala { padding: 14px 16px; }
+  .panel-isi { padding: 14px 16px 8px; }
+  .panel-row { padding: 10px 16px; }
+  .aktiviti-kad { max-width: none; margin-top: 18px; }
+  .aktiviti-row { padding: 12px 16px; gap: 10px; }
+
+  /* Senarai aduan & carian. */
+  .aduan-row { gap: 12px; align-items: flex-start; }
+  .aduan-avatar { width: 40px; height: 40px; }
+  .aduan-info { font-size: 13px; min-width: 0; }
+  .aduan-info p { margin: 3px 0; word-break: break-word; }
+  body.app .aduan-kanan { flex-direction: column; align-items: flex-end; gap: 8px; }
+  body.app .aduan-tapis input[type=search] { min-width: 0; flex: 1 1 100%; }
+  body.app .aduan-tapis select { flex: 1 1 auto; }
+  .btn-kecil { font-size: 13px; padding: 9px 16px; }
+
+  /* Borang & paparan satu rekod: satu lajur. */
+  .borang-isi { grid-template-columns: minmax(0, 1fr); }
+  .borang-isi .penuh { grid-column: auto; }
+  .borang-aksi { flex-wrap: wrap; }
+  .aduan-papar { padding: 18px 14px; border-radius: 12px; }
+  .aduan-grid { grid-template-columns: minmax(0, 1fr); }
+  .aduan-medan.penuh { grid-column: auto; }
+  .mesej, .borang-kotak { max-width: none; }
+  .jadual-bungkus { padding: 10px; }
+  .modal { min-width: 0; width: calc(100vw - 32px); }
+  .pdf-bingkai { height: 70vh; min-height: 360px; }
+  .fab { right: 16px; bottom: 18px; width: 54px; height: 54px; }
+
+  /* Maklumat aset (ASETLIHAT): jadual butiran penuh lebar, label QR di tengah. */
+  body.app .al-butir { min-width: 0; flex: 1 1 100%; }
+  body.app .al-kad { padding: 14px 14px; }
+  body.app .al-butir td:first-child { width: 38%; }
+  body.app .al-grid > div:last-child { margin: 0 auto; }
+}
+
+/* iPhone zoom masuk sendiri bila tekan kotak input yg tulisannya < 16px. Elakkan pada iPhone/iPad sahaja. */
+@supports (-webkit-touch-callout: none) {
+  @media screen and (max-width: 860px) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+  }
+}
