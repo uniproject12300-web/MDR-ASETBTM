@@ -40,7 +40,17 @@
       <button class="primary wide" id="scanButton" type="button" style="margin-top:12px">IMBAS QR</button>
       <div class="separator">ATAU LOG MASUK MANUAL</div>
       <form id="loginForm" class="auth-form"><label for="staffNo">No. Pekerja</label><input class="input" id="staffNo" name="staffNo" placeholder="Contoh: 10168" autocomplete="username" required><button class="primary wide" type="submit">LOG MASUK</button></form>
-      <p class="fineprint">Pengesahan staff menggunakan Firebase Realtime Database.</p>
+      <form id="adminLoginForm" class="auth-form hidden">
+        <label for="adminUsername">Username Admin</label>
+        <input class="input" id="adminUsername" name="adminUsername" autocomplete="username" required>
+        <label for="adminPassword">Kata Laluan</label>
+        <input class="input" id="adminPassword" name="adminPassword" type="password" autocomplete="current-password" required>
+        <button class="primary wide" type="submit">LOG MASUK ADMIN</button>
+      </form>
+      <p class="login-toggle" style="text-align:center;margin:14px 0 0">
+        <button type="button" id="roleToggle" class="link-button">STAFF | ADMIN</button>
+      </p>
+      <p class="fineprint" id="loginFineprint">Pengesahan staff menggunakan Firebase Realtime Database.</p>
     </div></div>
   </section>
 
@@ -112,6 +122,52 @@
     document.getElementById('loginForm').addEventListener('submit',event=>{
       event.preventDefault();
       enterPortal(document.getElementById('staffNo').value).catch(error=>toast(error.message));
+    });
+    const adminLoginForm=document.getElementById('adminLoginForm');
+    const roleToggle=document.getElementById('roleToggle');
+    roleToggle.addEventListener('click',()=>{
+      const staffForm=document.getElementById('loginForm');
+      const adminMode=!adminLoginForm.classList.contains('hidden');
+      staffForm.classList.toggle('hidden',!adminMode);
+      adminLoginForm.classList.toggle('hidden',adminMode);
+      document.querySelector('.auth-card .separator').textContent=adminMode?'ATAU LOG MASUK MANUAL':'LOG MASUK ADMIN';
+      document.querySelector('.auth-card .scan-box').classList.toggle('hidden',!adminMode);
+      document.querySelector('#scanButton').classList.toggle('hidden',!adminMode);
+      document.getElementById('loginFineprint').textContent=adminMode
+        ? 'Pengesahan staff menggunakan Firebase Realtime Database.'
+        : 'Log masuk admin memerlukan Firebase Authentication atau akses PHP/MySQL.';
+    });
+    adminLoginForm.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const username=document.getElementById('adminUsername').value.trim();
+      const password=document.getElementById('adminPassword').value;
+      if(!username||!password){
+        toast('Sila isi username dan kata laluan admin.');
+        return;
+      }
+      try{
+        const {db}=await import('./firebase-config.js');
+        const {ref,get}=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js');
+        const snapshot=await get(ref(db,'ict_members'));
+        let matched=null;
+        if(snapshot.exists()){
+          Object.values(snapshot.val()).forEach(admin=>{
+            if(String(admin.username||'').toLowerCase()===username.toLowerCase()) matched=admin;
+          });
+        }
+        if(!matched){
+          toast('Username atau kata laluan salah.');
+        }else if(String(matched.pass_username||'').startsWith('$2')){
+          toast('Log masuk admin memerlukan Firebase Authentication.');
+        }else if(String(matched.pass_username||'')===password){
+          toast('Admin berjaya disahkan. Tetapan dashboard PHP/MySQL diperlukan.');
+          navigate('dashboard');
+        }else{
+          toast('Username atau kata laluan salah.');
+        }
+      }catch(error){
+        toast('Gagal menyemak admin: '+error.message);
+      }
     });
     document.getElementById('asset').addEventListener('change',event=>{const asset=(staffProfile.assets||[]).find(item=>(item.name||item.asset_name||'')===event.target.value)||{};document.getElementById('assetBrand').value=asset.brand||'';document.getElementById('assetModel').value=asset.model||'';document.getElementById('assetSerial').value=asset.serial_no||asset.asset_id||''});
     // Buka atau tutup sidebar menu pada paparan mobile.
