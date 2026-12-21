@@ -2,12 +2,244 @@
 <html lang="ms">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0;url=../LOGIN.PHP">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log Masuk | Majlis Daerah Rompin</title>
+  <meta name="theme-color" content="#650015">
+  <title>Portal Staff | Majlis Daerah Rompin</title>
+  <style>
+    :root{--maroon:#650015;--gold:#f5c400;--ink:#26191a;--muted:#76696a;--line:#eadfdb}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:#f7efec}button,input,select,textarea{font:inherit}
+    .hidden{display:none!important}.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#650015cc,#1b070acc),url("ASSETS/MDRBACKG.jpg") center/cover}
+    .card{width:min(440px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 18px 55px #0005}
+    .brand{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}.brand img{width:62px;height:62px;object-fit:contain}.brand h1{font-size:16px;margin:0}.brand p{font-size:12px;margin:4px 0 0;color:var(--muted)}
+    label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}.input{width:100%;min-height:42px;border:1px solid #cdbfc0;border-radius:7px;padding:9px 11px}.input:focus{outline:3px solid #f5c40055;border-color:var(--maroon)}
+    .primary,.secondary{min-height:42px;border-radius:7px;padding:9px 14px;font-weight:700;border:1px solid var(--maroon);cursor:pointer}.primary{background:var(--maroon);color:#fff}.secondary{background:#fff;color:var(--maroon)}
+    .wide{width:100%;margin-top:14px}.error{color:#a62929;font-size:13px;margin:10px 0}.muted{color:var(--muted);font-size:12px}
+    .app{min-height:100vh;display:grid;grid-template-columns:230px 1fr}.side{background:var(--maroon);color:#fff;padding:18px 12px}.side h2{font-size:14px;padding:0 10px}.nav{display:grid;gap:5px}.nav button{border:0;border-radius:7px;padding:12px;background:transparent;color:#fff;text-align:left;cursor:pointer}.nav button.active,.nav button:hover{background:#ffffff20}.logout{position:absolute;bottom:20px}
+    .main{padding:28px}.page{display:none}.page.active{display:block}.surface{background:#fff;border-radius:12px;padding:22px;box-shadow:0 8px 25px #65001512}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.span2{grid-column:span 2}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+    table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#faf5f3}.wrap{overflow-x:auto}
+    .toast{position:fixed;right:18px;top:18px;background:#fff;border-left:4px solid #217444;padding:12px 16px;border-radius:8px;box-shadow:0 8px 25px #0003}
+    @media(max-width:700px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:5;left:-260px;top:0;bottom:0;width:230px}.side.open{left:0}.main{padding:18px}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.menu{display:inline-block!important}}
+    .menu{display:none;margin-right:8px}
+  </style>
 </head>
 <body>
-  <p>Membuka halaman log masuk… <a href="../LOGIN.PHP">Tekan di sini jika halaman tidak dibuka secara automatik.</a></p>
-  <script>window.location.replace('../LOGIN.PHP');</script>
+<section class="auth" id="authView">
+    <div class="card">
+      <div class="brand">
+        <img src="ASSETS/MDRLOGO.png" alt="Logo MDR">
+        <div><h1>MAJLIS DAERAH ROMPIN</h1><p>SISTEM PENGURUSAN ASET BTM</p></div>
+      </div>
+      <h2>Log Masuk Staff</h2>
+      <form id="loginForm">
+        <label for="staffNo">No. Pekerja</label>
+        <input class="input" id="staffNo" type="text" inputmode="numeric" placeholder="Contoh: 10168" required>
+        <button class="primary wide" type="submit">Log Masuk</button>
+        <p class="error" id="loginError"></p>
+      </form>
+      <p class="muted">Versi statik menggunakan Firebase Realtime Database.</p>
+    </div>
+  </section>
+
+  <div class="app hidden" id="appView">
+    <aside class="side" id="sidebar">
+      <button class="secondary menu" id="menuButton" type="button">Menu</button>
+      <h2 id="staffNameSide">Staff</h2>
+      <nav class="nav">
+        <button class="active" data-page="dashboard">Dashboard</button>
+        <button data-page="complaint">Buat Aduan</button>
+        <button data-page="history">Sejarah Aduan</button>
+        <button data-page="schedule">Penyelenggaraan</button>
+      </nav>
+      <button class="secondary logout" id="logoutButton" type="button">Log Keluar</button>
+    </aside>
+    <main class="main">
+      <button class="secondary menu" id="topMenuButton" type="button">Menu</button>
+
+      <section class="page active" id="page-dashboard">
+        <h1>Dashboard</h1>
+        <div class="surface">
+          <h2 id="welcomeName">Selamat datang</h2>
+          <p class="muted" id="staffDetails"></p>
+        </div>
+      </section>
+
+      <section class="page" id="page-complaint">
+        <h1>Borang Aduan ICT</h1>
+        <form class="surface" id="complaintForm">
+          <div class="grid">
+            <div><label for="phone">No. Telefon</label><input class="input" id="phone" name="phone" required></div>
+            <div><label for="date">Tarikh Aduan</label><input class="input" id="date" name="date" type="date" required></div>
+            <div><label for="type">Jenis Aduan</label><select class="input" id="type" name="type" required><option value="">Pilih jenis</option><option value="hardware">Hardware / Perkakasan</option><option value="software">Software / Perisian</option><option value="network">Network / Rangkaian</option><option value="sistem">System / Sistem</option><option value="lain_lain">Others / Lain-lain</option></select></div>
+            <div><label for="assetReference">No. Siri Aset</label><input class="input" id="assetReference" name="assetReference" list="assetOptions"><datalist id="assetOptions"></datalist></div>
+            <div class="span2"><label for="details">Catatan Kerosakan</label><textarea class="input" id="details" name="details" rows="5" required></textarea></div>
+          </div>
+          <div class="actions"><button class="primary" type="submit">Hantar Aduan</button></div>
+        </form>
+      </section>
+
+      <section class="page" id="page-history">
+        <h1>Sejarah Aduan</h1>
+        <div class="wrap"><table><thead><tr><th>Tarikh</th><th>Jenis</th><th>Aset</th><th>Status</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-schedule">
+        <h1>Penyelenggaraan</h1>
+        <div class="surface" id="maintenanceStatus">Memuatkan rekod penyelenggaraan...</div>
+      </section>
+    </main>
+  </div>
+  <div id="toastHost"></div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { ref, get, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const authView = document.getElementById("authView");
+    const appView = document.getElementById("appView");
+    const loginError = document.getElementById("loginError");
+    let staffProfile = null;
+
+    function toast(message) {
+      const host = document.getElementById("toastHost");
+      host.innerHTML = "";
+      const item = document.createElement("div");
+      item.className = "toast";
+      item.textContent = message;
+      host.append(item);
+      setTimeout(() => item.remove(), 3500);
+    }
+
+    function navigate(name) {
+      document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === "page-" + name));
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.page === name));
+      document.getElementById("sidebar").classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.page)));
+
+    function openApp(profile) {
+      staffProfile = profile;
+      sessionStorage.setItem("staffId", String(profile.staff_id));
+      authView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      document.getElementById("welcomeName").textContent = "Selamat datang, " + (profile.name || "Staff");
+      document.getElementById("staffNameSide").textContent = profile.name || "Staff";
+      document.getElementById("staffDetails").textContent = "No. Pekerja: " + profile.staff_id + " | Jabatan: " + (profile.department_name || "-");
+      navigate("dashboard");
+      loadAssets();
+      loadHistory();
+      loadMaintenance();
+    }
+
+    async function loadStaff(employeeId) {
+      const snapshot = await get(ref(db, "staff/" + employeeId));
+      if (!snapshot.exists()) throw new Error("No. Pekerja tidak dijumpai dalam Firebase.");
+      const profile = snapshot.val();
+      profile.staff_id = employeeId;
+      return profile;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      loginError.textContent = "";
+      const employeeId = document.getElementById("staffNo").value.trim();
+      try {
+        openApp(await loadStaff(employeeId));
+      } catch (error) {
+        loginError.textContent = error.message;
+      }
+    });
+
+    async function loadAssets() {
+      const snapshot = await get(ref(db, "assets"));
+      const options = document.getElementById("assetOptions");
+      options.replaceChildren();
+      if (!snapshot.exists()) return;
+      Object.entries(snapshot.val()).forEach(([key, asset]) => {
+        if (String(asset.custodian_staff_id || "") !== String(staffProfile.staff_id)) return;
+        const option = document.createElement("option");
+        option.value = asset.asset_id || key;
+        options.append(option);
+      });
+    }
+
+    document.getElementById("complaintForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const typeMap = { hardware:"hardware", software:"software", network:"network", sistem:"sistem", lain_lain:"lain_lain" };
+      const complaintRef = push(ref(db, "aduan"));
+      const complaint = {
+        aduan_id: complaintRef.key,
+        staff_id: String(staffProfile.staff_id),
+        phone_ext: String(form.get("phone") || ""),
+        tarikh_aduan: String(form.get("date") || ""),
+        jenis_aduan: typeMap[String(form.get("type") || "")] || "lain_lain",
+        asset_reference: String(form.get("assetReference") || ""),
+        catatan_kerosakan: String(form.get("details") || ""),
+        status: "baru",
+        created_at: new Date().toISOString()
+      };
+      await set(complaintRef, complaint);
+      event.currentTarget.reset();
+      toast("Aduan berjaya dihantar.");
+      navigate("history");
+    });
+
+    function loadHistory() {
+      onValue(ref(db, "aduan"), snapshot => {
+        const body = document.getElementById("historyBody");
+        body.replaceChildren();
+        if (!snapshot.exists()) {
+          body.innerHTML = '<tr><td colspan="4">Tiada rekod aduan.</td></tr>';
+          return;
+        }
+        const rows = Object.values(snapshot.val()).filter(item => String(item.staff_id || "") === String(staffProfile.staff_id)).sort((a,b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="4">Tiada rekod aduan.</td></tr>';
+          return;
+        }
+        rows.forEach(item => {
+          const row = document.createElement("tr");
+          const values = [item.tarikh_aduan || "", item.jenis_aduan || "", item.asset_reference || item.asset_id || "-", item.status || "baru"];
+          values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+          });
+          body.append(row);
+        });
+      });
+    }
+
+    function loadMaintenance() {
+      onValue(ref(db, "rekod_selenggara"), snapshot => {
+        const host = document.getElementById("maintenanceStatus");
+        if (!snapshot.exists()) {
+          host.textContent = "Belum ada rekod penyelenggaraan.";
+          return;
+        }
+        const rows = Object.values(snapshot.val());
+        host.replaceChildren();
+        const list = document.createElement("ul");
+        rows.forEach(item => {
+          const row = document.createElement("li");
+          row.textContent = (item.tarikh || "") + " - " + (item.no_siri || "") + " - " + (item.jenis_selenggara || "");
+          list.append(row);
+        });
+        host.append(list);
+      });
+    }
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      sessionStorage.removeItem("staffId");
+      location.reload();
+    });
+    document.getElementById("menuButton").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+    document.getElementById("topMenuButton").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+    document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+
+    const savedStaffId = sessionStorage.getItem("staffId");
+    if (savedStaffId) loadStaff(savedStaffId).then(openApp).catch(() => sessionStorage.removeItem("staffId"));
+  </script>
 </body>
 </html>

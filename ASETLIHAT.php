@@ -36,6 +36,7 @@ if ($aset && ada_lajur($conn, 'assets', 'qr_token') && trim((string)($aset['qr_t
         mysqli_stmt_bind_param($up, "ss", $tokenBaru, $aid0);
         mysqli_stmt_execute($up);
         $aset['qr_token'] = $tokenBaru;
+        firebase_sync_record('assets', $aid0, $aset);
     } catch (Throwable $e) {}
 }
 
@@ -67,6 +68,8 @@ if ($aset && isset($_POST['qr_tindakan'])) {
             $up = mysqli_prepare($conn, "UPDATE assets SET qr_token = ? WHERE asset_id = ?");
             mysqli_stmt_bind_param($up, "ss", $tk, $aid1);
             mysqli_stmt_execute($up);
+            $aset['qr_token'] = $tk;
+            firebase_sync_record('assets', $aid1, $aset);
             $buangImej();
             flash_set('ok', 'Kod QR baharu dijana. QR lama yang telah dicetak tidak lagi berfungsi.');
         // Buang imej custom supaya halaman kembali guna QR yang sistem jana.

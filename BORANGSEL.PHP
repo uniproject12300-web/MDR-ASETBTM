@@ -68,6 +68,7 @@ if (isset($_POST['padam_rekod'])) {
         $sp = mysqli_prepare($conn, "DELETE FROM rekod_selenggara WHERE id = ?");
         mysqli_stmt_bind_param($sp, "i", $idp);
         mysqli_stmt_execute($sp);
+        firebase_delete_record('rekod_selenggara', (string)$idp);
         flash_set('ok', 'Rekod penyelenggaraan telah dipadam.');
     } catch (Throwable $e) {
         flash_set('err', 'Gagal memadam rekod: ' . $e->getMessage());
@@ -151,13 +152,42 @@ if (isset($_POST['simpan'])) {
             mysqli_stmt_bind_param($st, "ssssssssssssi", ...$v);
             mysqli_stmt_execute($st);
             $idBaru = $idEdit ?: mysqli_insert_id($conn);
+            $rekodFirebase = [
+                'id' => (int)$idBaru,
+                'tarikh' => $d['tarikh'],
+                'sub_kategori' => $d['sub_kategori'],
+                'jenis' => $d['jenis'],
+                'no_siri' => $d['no_siri'],
+                'lokasi' => $d['lokasi'],
+                'jenis_selenggara' => implode("\n", $d['b']),
+                'butir_kerja' => implode("\n", $d['c']),
+                'no_pesanan' => $d['no_pesanan'],
+                'penyelenggara' => $penyelenggara,
+                'kos' => $kosBersih === '' ? null : (float)$kosBersih,
+                'nama_pegawai' => $d['nama'],
+                'jawatan_pegawai' => $d['jawatan']
+            ];
+            firebase_sync_record('rekod_selenggara', (string)$idBaru, $rekodFirebase);
 
             // Rekod baru turut disalin ke jadual utama supaya statistik dan laporan boleh guna data yang sama.
             if (!$idEdit && $d['no_siri'] !== '') {
-                sync_penyelenggaraan($conn, $d['no_siri'], (int)($_SESSION['member_id'] ?? 0), $d['tarikh'],
+                $penyelenggaraanId = sync_penyelenggaraan($conn, $d['no_siri'], (int)($_SESSION['member_id'] ?? 0), $d['tarikh'],
                     implode(', ', $d['b']), implode("\n", $d['c']), $d['no_pesanan'], $penyelenggara,
                     $kosBersih === '' ? null : $kosBersih,
                     $d['nama'] . ($d['jawatan'] !== '' ? ' / ' . $d['jawatan'] : ''));
+                if ($penyelenggaraanId) {
+                    firebase_sync_record('penyelenggaraan', (string)$penyelenggaraanId, [
+                        'penyelenggaraan_id' => (int)$penyelenggaraanId,
+                        'asset_id' => $d['no_siri'],
+                        'created_by' => (int)($_SESSION['member_id'] ?? 0),
+                        'tarikh' => $d['tarikh'],
+                        'jenis' => implode(', ', $d['b']),
+                        'nama_syarikat' => $penyelenggara,
+                        'kos' => $kosBersih === '' ? null : (float)$kosBersih,
+                        'status' => 'Selesai',
+                        'nota' => implode("\n", $d['c'])
+                    ]);
+                }
             }
             // Buka surat rekod yang baru disimpan supaya admin boleh terus semak hasilnya.
             header("Location: BORANGSEL.php?lihat=" . (int)$idBaru . "&baru=1");

@@ -60,7 +60,7 @@ foreach ($label as $k => $_) {
 $mesej = "";
 if ($a && isset($_POST['simpan'])) {
     csrf_check();
-    $set = []; $nilai = []; $ralat = [];
+    $set = []; $nilai = []; $ralat = []; $firebaseAduan = $a;
     foreach ($label as $k => $lbl) {
         $col = $P[$k] ?? null;
         if ($col === null || !isset($_POST['f'][$k])) continue;
@@ -81,6 +81,7 @@ if ($a && isset($_POST['simpan'])) {
         }
         $set[] = "`$col` = ?";
         $nilai[] = $v;
+        $firebaseAduan[$col] = $v;
     }
 
     if ($ralat) {
@@ -91,6 +92,7 @@ if ($a && isset($_POST['simpan'])) {
             $nilai[] = $id;
             mysqli_stmt_bind_param($u, str_repeat("s", count($nilai)), ...$nilai);
             mysqli_stmt_execute($u);
+            firebase_sync_record('aduan', (string)$id, $firebaseAduan);
             header("Location: ADUANLIHAT.php?id=" . urlencode($id) . "&tanya=1");
             exit();
         } catch (Throwable $e) {

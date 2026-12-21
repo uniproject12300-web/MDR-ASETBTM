@@ -93,8 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_aduan'])) {
     $otherEquipment = trim($_POST['other_equipment'] ?? '');
     $assetReference = trim($_POST['asset_reference'] ?? '');
     $namaPeralatan = $equipment === 'Lain-lain' ? $otherEquipment : ($pilihanPeralatan[$equipment] ?? '');
-    $asset_id = $namaPeralatan;
-    if ($asset_id !== '' && $assetReference !== '') $asset_id .= ' (ID Aset: ' . $assetReference . ')';
+    $asset_id = mb_substr($namaPeralatan, 0, 30);
+    $asset_reference = mb_substr($assetReference, 0, 30);
     $catatan       = trim($_POST['details'] ?? '');
 
     // Validate that required fields are not empty
@@ -110,6 +110,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_aduan'])) {
 
         // Redirect to the view page if update succeeds, otherwise show error
         if (mysqli_stmt_execute($stmtUpd)) {
+            firebase_sync_record('aduan', (string)$edit_aduan_id, [
+                'aduan_id' => (int)$edit_aduan_id,
+                'asset_id' => $asset_id,
+                'asset_reference' => $asset_reference,
+                'staff_id' => $staff_id,
+                'phone_ext' => $phone_ext,
+                'tarikh_aduan' => $tarikh_aduan,
+                'jenis_aduan' => $jenis_aduan,
+                'catatan_kerosakan' => $catatan,
+                'status' => 'baru'
+            ]);
             header("Location: CLIENT_ADUANVIEW.PHP?id=" . $edit_aduan_id . "&berjaya=1");
             exit();
         } else {
@@ -118,15 +129,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_aduan'])) {
     } else {
         // NEW COMPLAINT MODE: Insert new record into database with status 'baru'
         $noRujukan = 'MDR/ADUAN/' . date('Y') . '/' . strtoupper(bin2hex(random_bytes(5)));
-        $sqlInsert = "INSERT INTO aduan (no_rujukan, asset_id, staff_id, phone_ext, tarikh_aduan, jenis_aduan, catatan_kerosakan, pengadu_signed_at, status) 
-                      VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), 'baru')";
+        $sqlInsert = "INSERT INTO aduan (asset_id, staff_id, phone_ext, tarikh_aduan, jenis_aduan, catatan_kerosakan, pengadu_signed_at, status)
+                      VALUES (?, ?, ?, ?, ?, ?, NOW(), 'baru')";
         $stmt = mysqli_prepare($conn, $sqlInsert);
-        mysqli_stmt_bind_param($stmt, "ssissss", $noRujukan, $asset_id, $staff_id, $phone_ext, $tarikh_aduan, $jenis_aduan, $catatan);
+        mysqli_stmt_bind_param($stmt, "sissss", $asset_id, $staff_id, $phone_ext, $tarikh_aduan, $jenis_aduan, $catatan);
 
         if (mysqli_stmt_execute($stmt)) {
             // Get the newly generated auto-increment ID for redirects and notifications.
             $new_aduan_id = mysqli_insert_id($conn);
             $paparAset    = $asset_id !== '' ? $asset_id : '-';
+            firebase_sync_record('aduan', (string)$new_aduan_id, [
+                'aduan_id' => (int)$new_aduan_id,
+                'no_rujukan' => $noRujukan,
+                'asset_id' => $asset_id,
+                'asset_reference' => $asset_reference,
+                'staff_id' => $staff_id,
+                'phone_ext' => $phone_ext,
+                'tarikh_aduan' => $tarikh_aduan,
+                'jenis_aduan' => $jenis_aduan,
+                'catatan_kerosakan' => $catatan,
+                'status' => 'baru'
+            ]);
 
             // A. Save an in-app notification record into the 'notification' table
             try {

@@ -86,6 +86,7 @@ if (isset($_POST['simpan'])) {
             $st = mysqli_prepare($conn, "UPDATE assets SET " . implode(", ", $set) . " WHERE asset_id = ?");
             mysqli_stmt_bind_param($st, str_repeat("s", count($param)), ...$param);
             mysqli_stmt_execute($st);
+            firebase_sync_record('assets', $id, array_merge($aset, $nilai, ['asset_id' => $id]));
             $dept = $nilai['department_id'] ?? ($aset['department_id'] ?? '');
             header("Location: JABATAN.php?id=" . urlencode((string)$dept) . "&cari=" . urlencode($id));
             exit();

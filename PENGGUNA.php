@@ -73,6 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['padam_admin'])) {
 
                     $conn->commit();
                     $transaksiPadam = false;
+                    firebase_delete_record('ict_members', (string)$memberIdPadam);
+                    firebase_delete_record('ict_admin_profiles', (string)$memberIdPadam);
                     $namaGambarPadam = basename((string)$gambarProfil);
                     if (preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $namaGambarPadam)) {
                         $laluanGambarPadam = __DIR__ . '/UPLOADS/ADMIN_PROFILES/' . $namaGambarPadam;
@@ -167,6 +169,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_admin'])) {
                     mysqli_stmt_bind_param($tambahProfil, "isis", $memberId, $adminName, $adminDepartment, $profileImage);
                     mysqli_stmt_execute($tambahProfil);
                     $conn->commit();
+                    firebase_sync_record('ict_members', (string)$memberId, [
+                        'member_id' => $memberId,
+                        'username' => $adminUsername,
+                        'email' => $adminEmail
+                    ]);
+                    firebase_sync_record('ict_admin_profiles', (string)$memberId, [
+                        'member_id' => $memberId,
+                        'full_name' => $adminName,
+                        'department_id' => $adminDepartment,
+                        'profile_image' => $profileImage
+                    ]);
                     flash_set('ok', 'Akaun admin berjaya ditambah dan disimpan dalam database.');
                     header("Location: PENGGUNA.php");
                     exit();
@@ -200,8 +213,6 @@ if (!$resAdmin) {
 }
 $admins = mysqli_fetch_all($resAdmin, MYSQLI_ASSOC);
 
-$departmentId = lajur_id($conn, 'department');
-$departmentName = lajur_pertama($conn, 'department', ['department_name', 'nama', 'name']);
 $adaIdJabatanStaf = ada_lajur($conn, 'staff', 'department_id');
 $adaNamaJabatanStaf = ada_lajur($conn, 'staff', 'department_name');
 $adaStatusStaf = ada_lajur($conn, 'staff', 'is_active');

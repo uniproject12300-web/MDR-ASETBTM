@@ -8,6 +8,50 @@ $conn = mysqli_connect("localhost", "root", "", "mdrict_assets");
 if (!$conn) { die("Sambungan database gagal"); }
 mysqli_set_charset($conn, "utf8mb4");
 
+function firebase_request($method, $path, $data = null) {
+    $baseUrl = 'https://mdrict-assets-default-rtdb.asia-southeast1.firebasedatabase.app';
+    $url = rtrim($baseUrl, '/') . '/' . ltrim($path, '/') . '.json';
+    $headers = ['Content-Type: application/json'];
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        if ($data !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data, JSON_UNESCAPED_UNICODE));
+        $body = curl_exec($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        return $status >= 200 && $status < 300;
+    }
+
+    $options = [
+        'http' => [
+            'method' => $method,
+            'header' => implode("\r\n", $headers),
+            'timeout' => 10,
+            'ignore_errors' => true,
+        ],
+    ];
+    if ($data !== null) $options['http']['content'] = json_encode($data, JSON_UNESCAPED_UNICODE);
+    $context = stream_context_create($options);
+    $body = @file_get_contents($url, false, $context);
+    return $body !== false;
+}
+
+function firebase_sync_record($table, $key, $record) {
+    if (!is_string($table) || $table === '' || $key === null || $key === '') return false;
+    $tablePath = rawurlencode($table);
+    $keyPath = rawurlencode((string)$key);
+    return firebase_request('PUT', $tablePath . '/' . $keyPath, $record);
+}
+
+function firebase_delete_record($table, $key) {
+    if (!is_string($table) || $table === '' || $key === null || $key === '') return false;
+    return firebase_request('DELETE', rawurlencode($table) . '/' . rawurlencode((string)$key));
+}
+
 // Read server environment first, then .htaccess as fallback for PHP built-in server.
 if (!function_exists('mdr_env')) {
     function mdr_env($key) {
@@ -678,7 +722,7 @@ if (!function_exists('sync_penyelenggaraan')) {
                     }
                 }
             }
-            return true;
+            return $idBaru;
         } catch (Throwable $e) {
             return false;
         }
@@ -1093,6 +1137,24 @@ if (!function_exists('simpan_jadual_status')) {
                 }
             }
             mysqli_commit($conn);
+            $baru = jadual_status_tahun($conn, $tahun);
+            foreach ($jabatanSah as $d => $_) {
+                $d = (string)$d;
+                for ($p = 1; $p <= $bil; $p++) {
+                    $key = $tahun . '_' . $d . '_' . $p;
+                    if (isset($baru[$d][$p])) {
+                        firebase_sync_record('jadual_selenggara_status', $key, [
+                            'tahun' => $tahun,
+                            'department_id' => $d,
+                            'pusingan' => $p,
+                            'tarikh_siap' => $baru[$d][$p],
+                            'dikemaskini_oleh' => $oleh
+                        ]);
+                    } else {
+                        firebase_delete_record('jadual_selenggara_status', $key);
+                    }
+                }
+            }
             return true;
         } catch (Throwable $e) {
             try { mysqli_rollback($conn); } catch (Throwable $e2) {}

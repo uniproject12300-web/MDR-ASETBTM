@@ -134,6 +134,21 @@ if (isset($_POST['simpan'])) {
             $st = mysqli_prepare($conn, $sql);
             mysqli_stmt_bind_param($st, str_repeat("s", count($nilai)), ...$nilai);
             mysqli_stmt_execute($st);
+            $firebaseAsset = ['department_id' => $dept];
+            foreach ($lajurAset as $c) {
+                $f = $c['Field'];
+                if (array_key_exists($f, $lama)) $firebaseAsset[$f] = $lama[$f];
+            }
+            foreach ($lajurAset as $c) {
+                if ($c['Field'] === 'qr_token') {
+                    $qrToken = $nilai[count($nilai) - 1];
+                    $firebaseAsset['qr_token'] = $qrToken;
+                    break;
+                }
+            }
+            if (isset($firebaseAsset['asset_id'])) {
+                firebase_sync_record('assets', (string)$firebaseAsset['asset_id'], $firebaseAsset);
+            }
             // Lepas aset berjaya dibuat, kembali ke senarai aset jabatan tersebut.
             header("Location: JABATAN.php?id=" . urlencode($dept));
             exit();

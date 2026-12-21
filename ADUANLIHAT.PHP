@@ -59,6 +59,9 @@ if ($a && isset($_POST['sahkan'])) {
                 $us = mysqli_prepare($conn, $sqlSt);
                 mysqli_stmt_bind_param($us, "ss", $nilaiSt, $id);
                 mysqli_stmt_execute($us);
+                $firebaseAduan = $a;
+                $firebaseAduan[$colStatus] = $nilaiSt;
+                firebase_sync_record('aduan', (string)$id, $firebaseAduan);
                 header("Location: ADUANLIHAT.php?id=" . urlencode($id) . "&sah=1");
                 exit();
             } catch (Throwable $e) {
